@@ -1,0 +1,90 @@
+import subprocess
+import tkinter as tk
+import tkinter.scrolledtext as tksc
+from tkinter import filedialog
+from tkinter.filedialog import asksaveasfilename
+
+#first step functions 
+
+def do_command(command):
+    """Modified do_command to handle the ping utility and text input (Steps 10 & 11)"""
+    global command_textbox, url_entry
+
+    # Get the URL
+    url_val = url_entry.get()
+    if (len(url_val) == 0):
+        # url_val = "127.0.0.1"
+        url_val = "::1"
+
+    # text box
+    command_textbox.delete(1.0, tk.END)
+    command_textbox.insert(tk.END, command + " working....\n")
+    command_textbox.update()
+
+   
+    with subprocess.Popen(command + ' ' + url_val, stdout=subprocess.PIPE, 
+                          bufsize=1, universal_newlines=True, shell=True) as p:
+        for line in p.stdout:
+            command_textbox.insert(tk.END, line)
+            command_textbox.update()
+
+def mSave():
+    """Save function to capture output to a .txt file (Step 12)"""
+    filename = asksaveasfilename(defaultextension='.txt', 
+         filetypes=(('Text files', '*.txt'),  ('Python files', '*.py *.pyw'), ('All files', '*.*')))
+    if filename == "" or filename is None:
+        return
+    
+    file = open(filename, mode='w')
+    text_to_save = command_textbox.get("1.0", tk.END)
+    file.write(text_to_save)
+    file.close()
+
+root = tk.Tk()
+root.title("Cybersecurity Network Tool")
+root.configure(bg="black")
+
+# insert URL framing
+frame_URL = tk.Frame(root, pady=10, bg="black") 
+frame_URL.pack()
+
+#Formating URL box
+url_label = tk.Label(frame_URL, text="Enter a URL of interest: ", 
+    compound="center",
+    font=("comic sans ms", 14),
+    bd=0, 
+    relief=tk.FLAT, 
+    cursor="heart",
+    fg="mediumpurple3",
+    bg="black")
+url_label.pack(side=tk.LEFT)
+
+url_entry = tk.Entry(frame_URL, font=("comic sans ms", 14)) 
+url_entry.pack(side=tk.LEFT)
+
+# Main Frame for Button and Output
+frame = tk.Frame(root, bg="black")
+frame.pack()
+
+# Ping Button
+ping_btn = tk.Button(frame, text="Check to see if a URL is up and active", 
+    command=lambda: do_command("ping"),
+    compound="center",
+    font=("comic sans ms", 12),
+    bd=0, 
+    relief="flat",
+    cursor="heart",
+    bg="black", 
+    fg="mediumpurple3",
+    activebackground="gray")
+ping_btn.pack(pady=10)
+
+# Output Box 
+command_textbox = tksc.ScrolledText(frame, height=10, width=100)
+command_textbox.pack(padx=10, pady=10)
+
+# Save Button 
+save_btn = tk.Button(root, text="Save Results to File", command=mSave)
+save_btn.pack(pady=10)
+
+root.mainloop()
